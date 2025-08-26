@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>💎 미덕 퀴즈</title>
+  <style>
+    body {
+      background-color: #ffeef2;
+      font-family: 'Arial', sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+    .question {
+      font-size: 20px;
+      margin: 20px 0;
+    }
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .option-button {
+      background-color: white;
+      border: 2px solid #ff66a3;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .option-button:hover {
+      background-color: #ffccdd;
+    }
+    .feedback {
+      font-weight: bold;
+      margin: 20px 0;
+    }
+    .level {
+      font-size: 18px;
+      margin-top: 20px;
+    }
+    img.boseok {
+      margin-top: 30px;
+      width: 80%;
+      max-width: 500px;
+      border-radius: 15px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>💎 미덕 퀴즈</h1>
+  <p class="question" id="question">뜻을 보고 알맞은 미덕을 골라보세요!</p>
+
+  <div class="options" id="options"></div>
+
+  <p class="feedback" id="feedback"></p>
+
+  <div class="level">
+    ✨ 나의 미덕 포인트: <span id="points">0</span><br>
+    현재 레벨: <span id="level">🌱 새싹</span>
+  </div>
+
+  <img class="boseok" src="https://gptonline.ai/ko/images/virtues-card.jpg" alt="미덕의 보석들">
+
+  <script>
+    const virtues = [
+      { name: "정직", meaning: "거짓 없이 바르고 참됨" },
+      { name: "용기", meaning: "어려움 앞에서도 물러서지 않음" },
+      { name: "존중", meaning: "상대방을 소중히 여김" },
+      { name: "인내", meaning: "어려움을 참고 견딤" },
+      { name: "친절", meaning: "다정하고 배려심 있게 행동함" },
+      { name: "책임감", meaning: "맡은 일을 끝까지 해냄" },
+      { name: "사랑", meaning: "따뜻한 마음으로 돌보고 아낌" },
+      { name: "배려", meaning: "다른 사람의 입장을 먼저 생각함" },
+      { name: "감사", meaning: "고마운 마음을 표현함" },
+      { name: "겸손", meaning: "스스로를 자랑하지 않고 남을 존중함" },
+      { name: "근면", meaning: "부지런하고 성실하게 일함" },
+      { name: "창의성", meaning: "새롭고 독창적인 생각을 함" },
+      { name: "협력", meaning: "함께 도우며 일함" },
+      { name: "절제", meaning: "하고 싶은 것을 스스로 조절함" },
+      { name: "이해", meaning: "상대의 입장을 알아주려는 마음" },
+      { name: "정의", meaning: "옳고 그름을 분명히 함" },
+      { name: "열정", meaning: "강한 의지와 에너지로 몰입함" },
+      { name: "신뢰", meaning: "믿고 의지할 수 있음" },
+      { name: "용서", meaning: "잘못을 받아들이고 화를 풀어줌" },
+      { name: "지혜", meaning: "경험과 지식으로 올바른 판단을 함" }
+      // 더 추가 가능
+    ];
+
+    const levels = [
+      { name: "새싹", emoji: "🌱", min: 0 },
+      { name: "무지개", emoji: "🌈", min: 5 },
+      { name: "보석", emoji: "💎", min: 10 },
+      { name: "별빛", emoji: "🌟", min: 20 },
+      { name: "왕자", emoji: "👑", min: 30 },
+    ];
+
+    let points = parseInt(localStorage.getItem("points") || "0");
+    let current;
+
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const feedbackEl = document.getElementById("feedback");
+    const pointsEl = document.getElementById("points");
+    const levelEl = document.getElementById("level");
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function newQuestion() {
+      current = virtues[Math.floor(Math.random() * virtues.length)];
+      questionEl.textContent = `뜻: ${current.meaning}`;
+
+      const shuffled = shuffle([current.name, ...shuffle(virtues).filter(v => v.name !== current.name).slice(0, 3)]);
+      optionsEl.innerHTML = "";
+      shuffled.forEach(option => {
+        const btn = document.createElement("button");
+        btn.textContent = option;
+        btn.className = "option-button";
+        btn.onclick = () => checkAnswer(option);
+        optionsEl.appendChild(btn);
+      });
+
+      updateProgress();
+    }
+
+    function checkAnswer(selected) {
+      if (selected === current.name) {
+        points++;
+        localStorage.setItem("points", points);
+        feedbackEl.textContent = "정답이에요! 💎";
+      } else {
+        feedbackEl.textContent = `아쉬워요! 정답은 "${current.name}"`;
+      }
+
+      setTimeout(() => {
+        feedbackEl.textContent = "";
+        newQuestion();
+      }, 1500);
+    }
+
+    function updateProgress() {
+      pointsEl.textContent = points;
+      const level = levels.reduce((acc, lvl) => points >= lvl.min ? lvl : acc, levels[0]);
+      levelEl.textContent = `${level.emoji} ${level.name}`;
+    }
+
+    newQuestion();
+  </script>
+</body>
+</html>
